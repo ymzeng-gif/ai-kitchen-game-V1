@@ -1,0 +1,1227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Sunny AI Voice Kitchen · Say & Cook!</title>
+<style>
+  :root {
+    --ink: #1e293b;
+    --teal: #0f766e;
+    --teal-dark: #132a2e;
+    --green-verb: #15803d;
+    --green-bg: #f0fdf4;
+    --green-border: #86efac;
+    --orange: #ea580c;
+    --sun: #fbbf24;
+    --paper: #fffdf7;
+    --bg: #f8fafc;
+  }
+  * {
+    box-sizing: border-box;
+    font-family: "Plus Jakarta Sans", "PingFang HK", "Microsoft JhengHei", sans-serif;
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  button {
+    cursor: pointer;
+    transition: transform 0.1s ease, background-color 0.15s ease;
+    font-family: inherit;
+    touch-action: manipulation;
+  }
+  button:active { transform: translateY(2px); }
+
+  /* Header */
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 20px;
+    background: #ffffff;
+    border-bottom: 2px solid #cbd5e1;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .brand strong {
+    font-size: 21px;
+    color: var(--teal);
+    display: block;
+    line-height: 1.15;
+  }
+  .brand span {
+    font-size: 12px;
+    font-weight: 700;
+    color: #475569;
+    letter-spacing: 0.3px;
+  }
+  .header-tools {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .tool-btn {
+    border: 2px solid var(--ink);
+    background: #fff;
+    border-radius: 10px;
+    padding: 7px 12px;
+    font-weight: 800;
+    font-size: 13.5px;
+    box-shadow: 0 2px 0 var(--ink);
+  }
+  .tool-btn.active-mode {
+    background: #fef3c7;
+    border-color: #d97706;
+    color: #92400e;
+  }
+
+  /* 7-Verb Selector Strip */
+  .verb-bar {
+    background: #ecfdf5;
+    border-bottom: 2px solid #a7f3d0;
+    padding: 10px 18px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .verb-pill {
+    border: 2.5px solid var(--green-border);
+    background: #ffffff;
+    border-radius: 12px;
+    padding: 7px 13px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--green-verb);
+    box-shadow: 0 2px 0 #bbf7d0;
+  }
+  .verb-pill.active {
+    background: var(--green-verb);
+    color: #ffffff;
+    border-color: #14532d;
+    box-shadow: 0 3px 0 #14532d;
+    transform: translateY(-1px);
+  }
+  .verb-pill.done {
+    border-color: #16a34a;
+    background: #dcfce7;
+  }
+  .verb-pill.active.done {
+    background: var(--green-verb);
+    color: #fff;
+  }
+  .verb-pill .zh-sub {
+    font-size: 12px;
+    font-weight: 700;
+    opacity: 0.85;
+  }
+
+  /* Main Workspace */
+  main {
+    display: grid;
+    grid-template-columns: 1.25fr 0.95fr;
+    gap: 18px;
+    padding: 16px 20px;
+    max-width: 1320px;
+    margin: 0 auto;
+    width: 100%;
+    flex: 1;
+    align-items: stretch;
+  }
+  @media (max-width: 900px) {
+    main { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--paper);
+    border: 2px solid #cbd5e1;
+    border-radius: 18px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 4px 0 rgba(15, 23, 42, 0.06);
+  }
+
+  /* Kitchen Stage */
+  .stage-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .target-word-banner {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .target-word-badge {
+    background: var(--green-bg);
+    border: 3px solid var(--green-verb);
+    color: var(--green-verb);
+    font-size: 34px;
+    font-weight: 900;
+    padding: 4px 18px;
+    border-radius: 14px;
+    letter-spacing: 0.5px;
+  }
+  .target-clue {
+    font-size: 18px;
+    font-weight: 700;
+    color: #334155;
+  }
+  .step-dots {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .dot {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 2.5px solid #94a3b8;
+    background: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 900;
+    font-size: 16px;
+    color: #64748b;
+  }
+  .dot.filled {
+    background: #16a34a;
+    border-color: #14532d;
+    color: #fff;
+    transform: scale(1.08);
+  }
+
+  .svg-stage-wrap {
+    flex: 1;
+    background: #ffffff;
+    border: 2.5px solid #e2e8f0;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    overflow: hidden;
+    min-height: 310px;
+  }
+  .svg-stage-wrap svg {
+    width: 100%;
+    height: 100%;
+    max-height: 360px;
+  }
+
+  /* Action pop animation */
+  @keyframes actionPulse {
+    0% { transform: scale(1); }
+    35% { transform: scale(1.045); }
+    100% { transform: scale(1); }
+  }
+  .pulse-anim {
+    animation: actionPulse 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .stage-banner-overlay {
+    position: absolute;
+    bottom: 12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(19, 42, 46, 0.92);
+    color: #ffffff;
+    padding: 8px 20px;
+    border-radius: 999px;
+    font-size: 18px;
+    font-weight: 800;
+    white-space: nowrap;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+  }
+  .stage-banner-overlay.complete {
+    background: #15803d;
+  }
+
+  /* Right Panel: Voice & Teacher Controls */
+  .voice-panel {
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .ai-bubble {
+    background: #f5f3ff;
+    border: 2px solid #c4b5fd;
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    gap: 12px;
+    align-items: center;
+  }
+  .ai-icon {
+    font-size: 32px;
+    background: #fff;
+    border: 2px solid #7c3aed;
+    border-radius: 50%;
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .ai-text strong {
+    display: block;
+    font-size: 13px;
+    color: #6d28d9;
+    text-transform: uppercase;
+  }
+  .ai-text p {
+    margin: 3px 0 0 0;
+    font-size: 16px;
+    font-weight: 700;
+    color: #1e1b4b;
+    line-height: 1.35;
+  }
+
+  /* Big Mic Box */
+  .mic-box {
+    background: #ffffff;
+    border: 2.5px solid #cbd5e1;
+    border-radius: 16px;
+    padding: 16px;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .mic-box.listening {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+  .btn-mic-main {
+    border: 3px solid var(--ink);
+    background: #dc2626;
+    color: #ffffff;
+    border-radius: 14px;
+    padding: 14px 18px;
+    font-size: 21px;
+    font-weight: 900;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    box-shadow: 0 4px 0 var(--ink);
+  }
+  .btn-mic-main.off {
+    background: var(--teal);
+  }
+  .btn-assist-toggle {
+    border: 2px solid #7c3aed;
+    background: #f5f3ff;
+    color: #5b21b6;
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-size: 14.5px;
+    font-weight: 800;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .btn-assist-toggle.on {
+    background: #7c3aed;
+    color: #ffffff;
+    box-shadow: 0 2px 0 #4c1d95;
+  }
+
+  .heard-display {
+    background: #f1f5f9;
+    border-radius: 10px;
+    padding: 10px 12px;
+    font-size: 17px;
+    font-weight: 800;
+    color: #334155;
+    min-height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
+  .meter-track {
+    height: 12px;
+    background: #e2e8f0;
+    border-radius: 999px;
+    overflow: hidden;
+    position: relative;
+  }
+  .meter-threshold {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 38%;
+    width: 3px;
+    background: #1e293b;
+    z-index: 2;
+  }
+  .meter-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, #22c55e, #eab308, #ef4444);
+    transition: width 0.06s linear;
+  }
+
+  /* Classroom Backup / Model Audio Buttons */
+  .action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+  .btn-sub {
+    border: 2.5px solid var(--ink);
+    border-radius: 12px;
+    padding: 12px 10px;
+    font-size: 16px;
+    font-weight: 800;
+    box-shadow: 0 3px 0 var(--ink);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+  }
+  .btn-hear {
+    background: #e0f2fe;
+    color: #0369a1;
+  }
+  .btn-sim {
+    background: #f1f5f9;
+    color: #475569;
+    border-color: #94a3b8;
+    box-shadow: 0 2px 0 #94a3b8;
+    font-size: 14.5px;
+  }
+  .btn-reset {
+    background: #ffffff;
+    color: #475569;
+  }
+  .btn-next {
+    background: #dcfce7;
+    color: #15803d;
+  }
+
+  .tip-footer {
+    font-size: 13px;
+    color: #475569;
+    background: #f8fafc;
+    border-radius: 10px;
+    padding: 8px 12px;
+    border: 1px solid #e2e8f0;
+    line-height: 1.4;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <strong>🎤 Sunny AI Voice Kitchen</strong>
+    <span>S1 ENGLISH · SAY THE COOKING VERB TO CHOP, PEEL, MIX &amp; COOK!</span>
+  </div>
+  <div class="header-tools">
+    <button class="tool-btn" id="btn-free-mode" onclick="toggleFreeMode()">🎯 Mode: Single Verb</button>
+    <button class="tool-btn" id="btn-zh" onclick="toggleZh()">🌐 中文提示：開</button>
+    <button class="tool-btn" id="btn-mute" onclick="toggleMute()">🔊 SFX: On</button>
+  </div>
+</header>
+
+<!-- 7 Cooking Verbs Selector -->
+<div class="verb-bar" id="verb-bar"></div>
+
+<main>
+  <!-- Left: Interactive Cooking Animation Stage -->
+  <section class="card">
+    <div class="stage-header">
+      <div class="target-word-banner">
+        <div class="target-word-badge" id="active-word-badge">chop</div>
+        <div class="target-clue" id="active-clue">Cut tomatoes into pieces</div>
+      </div>
+      <div class="step-dots" id="step-dots">
+        <div class="dot">1</div>
+        <div class="dot">2</div>
+        <div class="dot">3</div>
+      </div>
+    </div>
+
+    <div class="svg-stage-wrap" id="svg-stage-wrap">
+      <svg id="kitchen-svg" viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg"></svg>
+      <div class="stage-banner-overlay" id="stage-overlay">Say "chop" 3 times! (0 / 3)</div>
+    </div>
+  </section>
+
+  <!-- Right: Voice Recognition & Classroom Fallback Controls -->
+  <section class="card voice-panel">
+    <div class="ai-bubble">
+      <div class="ai-icon">🤖</div>
+      <div class="ai-text">
+        <strong>AI Voice Coach (Hands-Free)</strong>
+        <p id="coach-msg">Say "<span style="color:#15803d;">chop</span>" aloud! Each time you say it, the knife cuts once automatically!</p>
+      </div>
+    </div>
+
+    <div class="mic-box" id="mic-box">
+      <button class="btn-mic-main off" id="btn-mic" onclick="toggleMic()">
+        <span id="mic-icon">🎤</span>
+        <span id="mic-label">Start Auto Voice Mode</span>
+      </button>
+      <div class="meter-track" title="Live Mic Volume Bar"><div class="meter-threshold"></div><div class="meter-fill" id="meter-fill"></div></div>
+      <div class="heard-display" id="heard-display">🎙️ Starting microphone... Say the verb!</div>
+      <button class="btn-assist-toggle" id="btn-peak-assist" onclick="togglePeakAssist()">
+        <span>🔊 Sound-Peak Assist (Any Loud Word Triggers): OFF</span>
+      </button>
+    </div>
+
+    <div class="action-grid">
+      <button class="btn-sub btn-hear" onclick="speakTargetWord()">🔊 Hear Word</button>
+      <button class="btn-sub btn-next" onclick="nextVerb()">➡️ Next Verb</button>
+      <button class="btn-sub btn-reset" onclick="resetCurrentVerb()">🔄 Reset Dish</button>
+      <button class="btn-sub btn-sim" onclick="triggerVerbAction(state.activeVerb, true)">👆 Manual Backup</button>
+    </div>
+
+    <div class="tip-footer">
+      <b>💡 Hands-Free Voice:</b> Say <b>"chop"</b> once = 1 cut; say it 3 times = diced tomatoes! Turn on <b>🔊 Sound-Peak Assist</b> if offline or in a noisy room so any clear spoken word triggers immediately.
+    </div>
+  </section>
+</main>
+
+<script>
+const VERB_DATA = [
+  {
+    id: "chop",
+    word: "chop",
+    zh: "切碎",
+    emoji: "🪓",
+    clue: "Cut tomatoes into small pieces",
+    aliases: ["chop", "chops", "chopped", "chopping", "shop", "stop", "top", "job", "chap", "chup"],
+    stepMsgs: [
+      "Say 'chop' 3 times! (0 / 3)",
+      "Slice 1! Tomato cut in half! Say 'chop' again! (1 / 3)",
+      "Slice 2! Smaller pieces! One more 'chop'! (2 / 3)",
+      "🎉 Chopped! Ready to cook! (3 / 3)"
+    ]
+  },
+  {
+    id: "peel",
+    word: "peel",
+    zh: "削皮",
+    emoji: "🔪",
+    clue: "Take off the potato skin",
+    aliases: ["peel", "peels", "peeled", "peeling", "pill", "feel", "deal", "heel", "meal", "bell", "bill", "pale"],
+    stepMsgs: [
+      "Say 'peel' 3 times! (0 / 3)",
+      "Strip 1! Skin coming off! Say 'peel' again! (1 / 3)",
+      "Strip 2! Almost smooth! Say 'peel' once more! (2 / 3)",
+      "🎉 Peeled! Clean & smooth! (3 / 3)"
+    ]
+  },
+  {
+    id: "mix",
+    word: "mix",
+    zh: "混合",
+    emoji: "🥣",
+    clue: "Stir eggs together in a bowl",
+    aliases: ["mix", "mixes", "mixed", "mixing", "six", "fix", "miss", "makes", "micks", "niks"],
+    stepMsgs: [
+      "Say 'mix' 3 times! (0 / 3)",
+      "Swirl 1! Yolk breaking! Say 'mix' again! (1 / 3)",
+      "Swirl 2! Blending together! One more 'mix'! (2 / 3)",
+      "🎉 Mixed! Smooth golden eggs! (3 / 3)"
+    ]
+  },
+  {
+    id: "stir-fry",
+    word: "stir-fry",
+    zh: "快炒",
+    emoji: "🥘",
+    clue: "Cook fast in a hot wok",
+    aliases: ["stir-fry", "stir fry", "stir fried", "stir-fried", "stirring", "stir", "star", "fry", "fly", "fried", "star fry"],
+    stepMsgs: [
+      "Say 'stir-fry' 3 times! (0 / 3)",
+      "Toss 1! Sizzling in the wok! Say 'stir-fry' again! (1 / 3)",
+      "Toss 2! High flame toss! One more 'stir-fry'! (2 / 3)",
+      "🎉 Stir-fried! Hot & delicious! (3 / 3)"
+    ]
+  },
+  {
+    id: "boil",
+    word: "boil",
+    zh: "水煮",
+    emoji: "🍲",
+    clue: "Cook noodles in hot bubbling water",
+    aliases: ["boil", "boils", "boiled", "boiling", "ball", "boy", "oil", "soil", "bowl", "foil"],
+    stepMsgs: [
+      "Say 'boil' 3 times! (0 / 3)",
+      "Bubble 1! Water heating up! Say 'boil' again! (1 / 3)",
+      "Bubble 2! Big rolling bubbles! One more 'boil'! (2 / 3)",
+      "🎉 Boiled! Noodles are cooked! (3 / 3)"
+    ]
+  },
+  {
+    id: "fry",
+    word: "fry",
+    zh: "煎 / 炸",
+    emoji: "🍟",
+    clue: "Cook in hot oil in a pan",
+    aliases: ["fry", "fries", "fried", "frying", "fly", "try", "dry", "cry", "five", "fine", "pry"],
+    stepMsgs: [
+      "Say 'fry' 3 times! (0 / 3)",
+      "Sizzle 1! Oil bubbling! Say 'fry' again! (1 / 3)",
+      "Sizzle 2! Turning golden! One more 'fry'! (2 / 3)",
+      "🎉 Fried! Crispy and golden! (3 / 3)"
+    ]
+  },
+  {
+    id: "steam",
+    word: "steam",
+    zh: "蒸",
+    emoji: "🥟",
+    clue: "Cook dumplings with hot water vapour",
+    aliases: ["steam", "steams", "steamed", "steaming", "team", "stream", "seem", "theme", "dream", "slim"],
+    stepMsgs: [
+      "Say 'steam' 3 times! (0 / 3)",
+      "Puff 1! White steam rising! Say 'steam' again! (1 / 3)",
+      "Puff 2! Hot vapour cooking! One more 'steam'! (2 / 3)",
+      "🎉 Steamed! Soft hot dumplings! (3 / 3)"
+    ]
+  }
+];
+
+const state = {
+  activeVerb: "chop",
+  counts: { chop: 0, peel: 0, mix: 0, "stir-fry": 0, boil: 0, fry: 0, steam: 0 },
+  showZh: true,
+  freeMode: false,
+  muted: false,
+  peakAssist: false,
+  isListening: false,
+  recognition: null,
+  audioCtx: null,
+  meterCtx: null,
+  micStream: null,
+  meterAnim: null,
+  lastTriggerTime: 0,
+  lastResultKey: "",
+  lastResultTokenCount: 0
+};
+
+/* --- Web Audio Synthesized Kitchen SFX --- */
+function playKitchenSFX(verb, stepNum) {
+  if (state.muted) return;
+  try {
+    if (!state.audioCtx) state.audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const ctx = state.audioCtx;
+    if (ctx.state === "suspended") ctx.resume();
+    const now = ctx.currentTime;
+
+    if (verb === "chop") {
+      // Crisp wooden board thud + slice
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(65, now + 0.09);
+      gain.gain.setValueAtTime(0.45, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.1);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.11);
+    } else if (verb === "peel") {
+      // Quick scrape sweep
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.linearRampToValueAtTime(860, now + 0.14);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.16);
+    } else if (verb === "mix") {
+      // Whisk swirl
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(340, now);
+      osc.frequency.linearRampToValueAtTime(540, now + 0.18);
+      gain.gain.setValueAtTime(0.25, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.21);
+    } else if (verb === "boil" || verb === "steam") {
+      // Bubble pop
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(380, now);
+      osc.frequency.exponentialRampToValueAtTime(780, now + 0.12);
+      gain.gain.setValueAtTime(0.28, now);
+      gain.gain.exponentialRampToValueAtTime(0.01, now + 0.13);
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.start(now); osc.stop(now + 0.14);
+    } else {
+      // Sizzle noise burst for fry / stir-fry
+      const bufferSize = ctx.sampleRate * 0.22;
+      const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.08));
+      const noise = ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = ctx.createBiquadFilter();
+      filter.type = "bandpass";
+      filter.frequency.value = 2800;
+      const gain = ctx.createGain();
+      gain.gain.value = 0.35;
+      noise.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+      noise.start(now);
+    }
+
+    // Celebratory chime on 3/3
+    if (stepNum === 3) {
+      [523.25, 659.25, 783.99].forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.22, now + 0.12 + idx * 0.09);
+        gain.gain.exponentialRampToValueAtTime(0.01, now + 0.38 + idx * 0.09);
+        osc.connect(gain); gain.connect(ctx.destination);
+        osc.start(now + 0.12 + idx * 0.09);
+        osc.stop(now + 0.4 + idx * 0.09);
+      });
+    }
+  } catch (e) {}
+}
+
+function speakTargetWord() {
+  if (!window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const u = new SpeechSynthesisUtterance(state.activeVerb);
+    u.lang = "en-GB";
+    u.rate = 0.85;
+    window.speechSynthesis.speak(u);
+  } catch (e) {}
+}
+
+/* --- Dynamic SVG Kitchen Scenes (0, 1, 2, 3 increments) --- */
+function renderKitchenSVG(verb, count) {
+  const c = Math.min(3, Math.max(0, count));
+  if (verb === "chop") {
+    // Wooden cutting board + tomato progressively chopped into halves -> quarters -> diced cubes
+    let tomatoArt = "";
+    let knifeTransform = `translate(310, 45) rotate(-18)`;
+    if (c === 0) {
+      tomatoArt = `
+        <circle cx="245" cy="185" r="52" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+        <ellipse cx="230" cy="168" rx="14" ry="8" fill="#fca5a5" opacity="0.6" transform="rotate(-25 230 168)"/>
+        <path d="M245 133 L235 120 M245 133 L257 121 M245 133 L245 116" stroke="#15803d" stroke-width="5" stroke-linecap="round"/>
+      `;
+    } else if (c === 1) {
+      knifeTransform = `translate(245, 115) rotate(6)`;
+      tomatoArt = `
+        <path d="M236 135 A52 52 0 0 0 236 239 Z" fill="#ef4444" stroke="#991b1b" stroke-width="3"/>
+        <path d="M258 135 A52 52 0 0 1 258 239 Z" fill="#f87171" stroke="#991b1b" stroke-width="3"/>
+        <circle cx="272" cy="175" r="4" fill="#fef08a"/><circle cx="274" cy="202" r="4" fill="#fef08a"/>
+      `;
+    } else if (c === 2) {
+      knifeTransform = `translate(225, 128) rotate(12)`;
+      tomatoArt = `
+        <rect x="175" y="152" width="44" height="38" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+        <rect x="228" y="148" width="44" height="38" rx="10" fill="#f87171" stroke="#991b1b" stroke-width="2.5"/>
+        <rect x="182" y="196" width="44" height="38" rx="10" fill="#dc2626" stroke="#991b1b" stroke-width="2.5"/>
+        <rect x="234" y="195" width="44" height="38" rx="10" fill="#ef4444" stroke="#991b1b" stroke-width="2.5"/>
+      `;
+    } else {
+      knifeTransform = `translate(355, 55) rotate(-32)`;
+      const cubes = [
+        [168,155],[198,150],[228,154],[258,152],[286,158],
+        [174,184],[204,182],[234,185],[264,182],[292,186],
+        [184,212],[214,210],[244,212],[274,210]
+      ];
+      tomatoArt = cubes.map(([x,y], i) =>
+        `<rect x="${x}" y="${y}" width="24" height="22" rx="5" fill="${i%2===0?'#ef4444':'#dc2626'}" stroke="#991b1b" stroke-width="2"/>`
+      ).join("");
+    }
+    return `
+      <rect x="70" y="210" width="380" height="54" rx="14" fill="#d97706" stroke="#92400e" stroke-width="3"/>
+      <rect x="82" y="216" width="356" height="34" rx="10" fill="#fbbf24" opacity="0.45"/>
+      ${tomatoArt}
+      <g transform="${knifeTransform}">
+        <polygon points="0,42 105,42 95,78 8,72" fill="#e2e8f0" stroke="#334155" stroke-width="2.5"/>
+        <rect x="102" y="38" width="54" height="16" rx="6" fill="#1e293b"/>
+      </g>
+    `;
+  }
+
+  if (verb === "peel") {
+    const peelColors = ["#92400e", "#a16207", "#b45309", "#fef08a"];
+    const fill = peelColors[c];
+    let ribbons = "";
+    if (c >= 1) ribbons += `<path d="M195 215 Q160 250 185 275 Q205 290 190 305" fill="none" stroke="#92400e" stroke-width="10" stroke-linecap="round"/>`;
+    if (c >= 2) ribbons += `<path d="M250 225 Q235 265 265 285 Q285 298 270 312" fill="none" stroke="#a16207" stroke-width="10" stroke-linecap="round"/>`;
+    if (c >= 3) ribbons += `<path d="M305 210 Q335 250 310 280 Q295 295 315 310" fill="none" stroke="#92400e" stroke-width="10" stroke-linecap="round"/>`;
+    const peelerX = 210 + c * 35;
+    return `
+      ${ribbons}
+      <ellipse cx="255" cy="175" rx="82" ry="56" fill="${fill}" stroke="#78350f" stroke-width="3"/>
+      ${c >= 1 ? `<path d="M180 155 Q230 140 250 195 L185 200 Z" fill="#fef08a"/>` : ""}
+      ${c >= 2 ? `<path d="M225 125 Q275 125 285 215 L225 215 Z" fill="#fef08a"/>` : ""}
+      ${c === 3 ? `<ellipse cx="255" cy="175" rx="79" ry="53" fill="#fef9c3" stroke="#eab308" stroke-width="3"/>` : ""}
+      <g transform="translate(${peelerX}, ${88 + (c%2)*14}) rotate(22)">
+        <rect x="0" y="0" width="18" height="58" rx="7" fill="#0f766e" stroke="#132a2e" stroke-width="2"/>
+        <rect x="-4" y="56" width="26" height="22" rx="4" fill="none" stroke="#475569" stroke-width="3.5"/>
+      </g>
+    `;
+  }
+
+  if (verb === "mix") {
+    const rot = c * 55;
+    const liquidColor = c === 0 ? "#fef9c3" : c === 1 ? "#fef08a" : c === 2 ? "#fde047" : "#facc15";
+    return `
+      <ellipse cx="260" cy="165" rx="125" ry="36" fill="${liquidColor}" stroke="#eab308" stroke-width="2.5"/>
+      ${c < 2 ? `<circle cx="235" cy="165" r="22" fill="#f97316"/>` : ""}
+      ${c === 1 ? `<path d="M215 165 Q260 145 295 168" fill="none" stroke="#f97316" stroke-width="8" stroke-linecap="round"/>` : ""}
+      ${c >= 2 ? `<path d="M180 165 A80 20 0 1 1 340 165" fill="none" stroke="#ca8a04" stroke-width="4" stroke-dasharray="10,8"/>` : ""}
+      <path d="M130 165 Q260 305 390 165 Z" fill="#38bdf8" stroke="#0369a1" stroke-width="3.5"/>
+      <g transform="translate(${245 + (c%2)*24}, 68) rotate(${15 + (c%2)*-22})">
+        <rect x="8" y="0" width="14" height="62" rx="6" fill="#d97706" stroke="#78350f" stroke-width="2"/>
+        <ellipse cx="15" cy="84" rx="18" ry="26" fill="none" stroke="#475569" stroke-width="3"/>
+        <ellipse cx="15" cy="84" rx="9" ry="26" fill="none" stroke="#475569" stroke-width="2.5"/>
+      </g>
+    `;
+  }
+
+  if (verb === "stir-fry") {
+    const lift = c === 0 ? 0 : c === 1 ? -34 : c === 2 ? -52 : -22;
+    const flameScale = 1 + c * 0.14;
+    return `
+      <g transform="translate(240, 268) scale(${flameScale})">
+        <path d="M-75 18 Q-55 -16 -38 18 Q-20 -22 0 18 Q20 -22 38 18 Q55 -16 75 18 Z" fill="#ef4444"/>
+        <path d="M-52 18 Q-35 -4 -20 18 Q0 -8 20 18 Q35 -4 52 18 Z" fill="#facc15"/>
+      </g>
+      <path d="M115 195 Q240 272 365 195 Z" fill="#334155" stroke="#0f172a" stroke-width="3.5"/>
+      <line x1="362" y1="196" x2="468" y2="162" stroke="#0f172a" stroke-width="12" stroke-linecap="round"/>
+      <g transform="translate(0, ${lift})">
+        <circle cx="195" cy="182" r="16" fill="#ef4444"/>
+        <circle cx="235" cy="175" r="18" fill="#facc15"/>
+        <circle cx="275" cy="182" r="16" fill="#22c55e"/>
+        <circle cx="218" cy="192" r="14" fill="#fb923c"/>
+        <circle cx="258" cy="190" r="15" fill="#fde047"/>
+      </g>
+    `;
+  }
+
+  if (verb === "boil") {
+    const bubbleCount = c * 5;
+    let bubbles = "";
+    for (let i = 0; i < bubbleCount; i++) {
+      const bx = 175 + ((i * 37) % 170);
+      const by = 148 - ((i * 23) % 75);
+      const br = 6 + (i % 6);
+      bubbles += `<circle cx="${bx}" cy="${by}" r="${br}" fill="#bae6fd" stroke="#0284c7" stroke-width="2"/>`;
+    }
+    return `
+      ${bubbles}
+      <rect x="150" y="145" width="220" height="125" rx="14" fill="#94a3b8" stroke="#334155" stroke-width="3.5"/>
+      <rect x="126" y="165" width="24" height="14" rx="5" fill="#1e293b"/>
+      <rect x="370" y="165" width="24" height="14" rx="5" fill="#1e293b"/>
+      <ellipse cx="260" cy="145" rx="108" ry="18" fill="#38bdf8"/>
+      <path d="M190 155 Q230 175 265 155 Q300 175 330 155" fill="none" stroke="#fef08a" stroke-width="7" stroke-linecap="round"/>
+      <path d="M195 286 Q215 268 235 286 Q255 268 275 286 Q295 268 315 286" fill="none" stroke="#ef4444" stroke-width="4"/>
+    `;
+  }
+
+  if (verb === "fry") {
+    const fryColor = c === 0 ? "#fef08a" : c === 1 ? "#fde047" : c === 2 ? "#facc15" : "#eab308";
+    const sizzleSparks = c > 0 ? `
+      <circle cx="170" cy="130" r="${4+c*2}" fill="#f97316"/>
+      <circle cx="320" cy="122" r="${4+c*2}" fill="#ef4444"/>
+      <circle cx="245" cy="110" r="${3+c*2}" fill="#facc15"/>
+    ` : "";
+    return `
+      ${sizzleSparks}
+      <path d="M120 190 L370 190 L345 238 L145 238 Z" fill="#1e293b" stroke="#0f172a" stroke-width="3"/>
+      <line x1="366" y1="196" x2="475" y2="176" stroke="#0f172a" stroke-width="12" stroke-linecap="round"/>
+      <ellipse cx="245" cy="188" rx="115" ry="16" fill="#fef3c7"/>
+      <rect x="175" y="166" width="18" height="32" rx="4" fill="${fryColor}" stroke="#ca8a04" stroke-width="2" transform="rotate(-12 184 182)"/>
+      <rect x="208" y="162" width="18" height="36" rx="4" fill="${fryColor}" stroke="#ca8a04" stroke-width="2" transform="rotate(8 217 180)"/>
+      <rect x="242" y="164" width="18" height="34" rx="4" fill="${fryColor}" stroke="#ca8a04" stroke-width="2" transform="rotate(-6 251 181)"/>
+      <rect x="276" y="165" width="18" height="33" rx="4" fill="${fryColor}" stroke="#ca8a04" stroke-width="2" transform="rotate(14 285 181)"/>
+      <path d="M180 256 Q205 238 230 256 Q255 238 280 256 Q305 238 330 256" fill="none" stroke="#ef4444" stroke-width="4"/>
+    `;
+  }
+
+  // steam
+  let clouds = "";
+  if (c >= 1) clouds += `<path d="M195 125 Q180 95 205 75 Q220 55 200 35" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>`;
+  if (c >= 2) clouds += `<path d="M260 120 Q245 88 270 68 Q285 45 265 25" fill="none" stroke="#64748b" stroke-width="8" stroke-linecap="round"/>`;
+  if (c >= 3) clouds += `<path d="M325 125 Q310 95 335 75 Q350 55 330 35" fill="none" stroke="#94a3b8" stroke-width="7" stroke-linecap="round"/>`;
+  return `
+    ${clouds}
+    <ellipse cx="260" cy="162" rx="115" ry="28" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+    <circle cx="215" cy="160" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+    <circle cx="260" cy="156" r="24" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+    <circle cx="305" cy="160" r="22" fill="#ffffff" stroke="#cbd5e1" stroke-width="2.5"/>
+    <rect x="145" y="162" width="230" height="72" rx="10" fill="#d97706" stroke="#92400e" stroke-width="3.5"/>
+    <line x1="145" y1="198" x2="375" y2="198" stroke="#92400e" stroke-width="3"/>
+  `;
+}
+
+/* --- Core Action Trigger --- */
+function triggerVerbAction(verbId, isSimulated = false) {
+  const data = VERB_DATA.find(v => v.id === verbId);
+  if (!data) return;
+
+  if (state.activeVerb !== verbId) {
+    state.activeVerb = verbId;
+  }
+
+  // If already at 3/3 and triggered again, cycle back to 1 so student can keep practicing!
+  if (state.counts[verbId] >= 3) {
+    state.counts[verbId] = 1;
+  } else {
+    state.counts[verbId] += 1;
+  }
+
+  const count = state.counts[verbId];
+  playKitchenSFX(verbId, count);
+
+  const stageWrap = document.getElementById("svg-stage-wrap");
+  stageWrap.classList.remove("pulse-anim");
+  void stageWrap.offsetWidth;
+  stageWrap.classList.add("pulse-anim");
+
+  document.getElementById("heard-display").innerHTML = isSimulated
+    ? `👆 Action triggered: <span style="color:#15803d;">"${data.word}!"</span> (${count}/3)`
+    : `🎉 Heard: <span style="color:#15803d;">"${data.word}!"</span> (${count}/3)`;
+
+  if (count === 3) {
+    document.getElementById("coach-msg").innerHTML = `🌟 Awesome! You said <b>"${data.word}"</b> 3 times! Tap <b>Next Verb</b> or say another verb!`;
+  } else {
+    document.getElementById("coach-msg").innerHTML = `Nice! Say <b>"${data.word}"</b> again (${3 - count} more time${3 - count > 1 ? "s" : ""})!`;
+  }
+
+  renderAll();
+}
+
+function selectVerb(verbId) {
+  state.activeVerb = verbId;
+  const count = state.counts[verbId];
+  document.getElementById("coach-msg").innerHTML = `Say <span style="color:#15803d;">"${verbId}"</span> aloud! Each time you say it, the action happens once!`;
+  document.getElementById("heard-display").textContent = `🎙️ Target word: "${verbId}" (${count}/3)`;
+  renderAll();
+}
+
+function resetCurrentVerb() {
+  state.counts[state.activeVerb] = 0;
+  document.getElementById("heard-display").textContent = `🔄 Reset "${state.activeVerb}" to 0 / 3`;
+  renderAll();
+}
+
+function nextVerb() {
+  const idx = VERB_DATA.findIndex(v => v.id === state.activeVerb);
+  const next = VERB_DATA[(idx + 1) % VERB_DATA.length];
+  selectVerb(next.id);
+}
+
+function toggleZh() {
+  state.showZh = !state.showZh;
+  document.getElementById("btn-zh").textContent = state.showZh ? "🌐 中文提示：開" : "🌐 中文提示：關";
+  renderAll();
+}
+
+function toggleFreeMode() {
+  state.freeMode = !state.freeMode;
+  const btn = document.getElementById("btn-free-mode");
+  btn.textContent = state.freeMode ? "🌈 Mode: Any of 7 Verbs" : "🎯 Mode: Single Verb";
+  btn.classList.toggle("active-mode", state.freeMode);
+  document.getElementById("coach-msg").innerHTML = state.freeMode
+    ? "🌈 <b>Free Voice Mode ON!</b> Say ANY of the 7 verbs and I will switch &amp; cook it!"
+    : `🎯 <b>Single Verb Mode:</b> Focus on saying <b>"${state.activeVerb}"</b> 3 times!`;
+}
+
+function toggleMute() {
+  state.muted = !state.muted;
+  document.getElementById("btn-mute").textContent = state.muted ? "🔇 SFX: Off" : "🔊 SFX: On";
+}
+
+function togglePeakAssist() {
+  state.peakAssist = !state.peakAssist;
+  const btn = document.getElementById("btn-peak-assist");
+  btn.classList.toggle("on", state.peakAssist);
+  btn.innerHTML = state.peakAssist
+    ? "<span>🔊 Sound-Peak Assist (Any Loud Word Triggers): ON</span>"
+    : "<span>🔊 Sound-Peak Assist (Any Loud Word Triggers): OFF</span>";
+  if (state.peakAssist && !state.isListening) {
+    startMic();
+  }
+}
+
+/* --- Web Speech API Recognition --- */
+function matchSpokenVerb(transcript) {
+  const clean = transcript.toLowerCase().trim();
+  const words = clean.split(/[\s,.-]+/).filter(Boolean);
+
+  // Check multi-word "stir fry" first
+  if (clean.includes("stir-fry") || clean.includes("stir fry") || clean.includes("stir fried")) {
+    return "stir-fry";
+  }
+
+  const activeItem = VERB_DATA.find(v => v.id === state.activeVerb);
+  const pool = state.freeMode ? VERB_DATA : [activeItem];
+
+  for (const item of pool) {
+    if (!item) continue;
+    for (const alias of item.aliases) {
+      if (words.includes(alias) || clean.includes(alias)) {
+        return item.id;
+      }
+    }
+  }
+  return null;
+}
+
+async function startAudioMeter() {
+  if (state.micStream) return;
+  try {
+    state.micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    state.meterCtx = new (window.AudioContext || window.webkitAudioContext)();
+    const src = state.meterCtx.createMediaStreamSource(state.micStream);
+    const analyser = state.meterCtx.createAnalyser();
+    analyser.fftSize = 256;
+    src.connect(analyser);
+    const data = new Uint8Array(analyser.frequencyBinCount);
+    let wasAboveThreshold = false;
+
+    function updateMeter() {
+      if (!state.isListening) return;
+      analyser.getByteFrequencyData(data);
+      let sum = 0;
+      for (let i = 0; i < data.length; i++) sum += data[i];
+      const avg = sum / data.length;
+      const pct = Math.min(100, avg * 2.4);
+      document.getElementById("meter-fill").style.width = pct + "%";
+
+      // Sound-Peak Assist: triggers once per vocal burst above 42% volume
+      if (state.peakAssist) {
+        const isLoud = pct >= 42;
+        const now = Date.now();
+        if (isLoud && !wasAboveThreshold && now - state.lastTriggerTime > 850) {
+          state.lastTriggerTime = now;
+          triggerVerbAction(state.activeVerb, false);
+        }
+        wasAboveThreshold = isLoud;
+      }
+
+      state.meterAnim = requestAnimationFrame(updateMeter);
+    }
+    updateMeter();
+  } catch (e) {
+    document.getElementById("heard-display").innerHTML = "⚠️ Mic permission blocked by browser — Click <b>Start Auto Voice Mode</b> or <b>Manual Backup</b>";
+  }
+}
+
+function stopAudioMeter() {
+  if (state.meterAnim) cancelAnimationFrame(state.meterAnim);
+  if (state.micStream) {
+    state.micStream.getTracks().forEach(t => t.stop());
+    state.micStream = null;
+  }
+  if (state.meterCtx) {
+    try { state.meterCtx.close(); } catch (e) {}
+    state.meterCtx = null;
+  }
+  document.getElementById("meter-fill").style.width = "0%";
+}
+
+function toggleMic() {
+  if (state.isListening) {
+    stopMic();
+  } else {
+    startMic();
+  }
+}
+
+function setListeningUI(active) {
+  state.isListening = active;
+  const box = document.getElementById("mic-box");
+  const btn = document.getElementById("btn-mic");
+  if (active) {
+    box.classList.add("listening");
+    btn.classList.remove("off");
+    document.getElementById("mic-icon").textContent = "🔴";
+    document.getElementById("mic-label").textContent = "Auto Voice ON (Listening...)";
+  } else {
+    box.classList.remove("listening");
+    btn.classList.add("off");
+    document.getElementById("mic-icon").textContent = "🎤";
+    document.getElementById("mic-label").textContent = "Start Auto Voice Mode";
+  }
+}
+
+function startMic() {
+  setListeningUI(true);
+  startAudioMeter();
+
+  const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRec) {
+    state.peakAssist = true;
+    const assistBtn = document.getElementById("btn-peak-assist");
+    assistBtn.classList.add("on");
+    assistBtn.innerHTML = "<span>🔊 Sound-Peak Assist (Any Loud Word Triggers): ON</span>";
+    document.getElementById("heard-display").innerHTML = "🔊 Speech API unavailable — <b>Sound-Peak Assist</b> auto-enabled! Speak clearly!";
+    return;
+  }
+
+  if (state.recognition) {
+    try { state.recognition.abort(); } catch (e) {}
+  }
+
+  const rec = new SpeechRec();
+  rec.lang = "en-US";
+  rec.continuous = true;
+  rec.interimResults = true;
+  rec.maxAlternatives = 3;
+
+  rec.onstart = () => {
+    document.getElementById("heard-display").innerHTML = `👂 Listening live! Say <b>"${state.activeVerb}"</b>...`;
+  };
+
+  rec.onresult = (event) => {
+    const resIdx = event.results.length - 1;
+    const res = event.results[resIdx];
+    const now = Date.now();
+
+    // Check all recognition alternatives immediately (including interimResults!)
+    let matched = null;
+    let bestTranscript = res[0].transcript;
+    for (let a = 0; a < res.length; a++) {
+      const altText = res[a].transcript;
+      const hit = matchSpokenVerb(altText);
+      if (hit) {
+        matched = hit;
+        bestTranscript = altText;
+        break;
+      }
+    }
+
+    // Count how many times the target word appears in the current utterance
+    const tokens = bestTranscript.toLowerCase().trim().split(/[\s,.-]+/).filter(Boolean);
+    const resultKey = `${resIdx}:${matched || ""}`;
+
+    if (matched) {
+      const isNewUtterance = resultKey !== state.lastResultKey;
+      const repeatedInSameUtterance = !isNewUtterance && tokens.length > state.lastResultTokenCount;
+
+      if ((isNewUtterance || repeatedInSameUtterance) && now - state.lastTriggerTime > 750) {
+        state.lastTriggerTime = now;
+        state.lastResultKey = resultKey;
+        state.lastResultTokenCount = tokens.length;
+        triggerVerbAction(matched, false);
+      }
+    } else if (res.isFinal) {
+      state.lastResultKey = "";
+      state.lastResultTokenCount = 0;
+      document.getElementById("heard-display").innerHTML = `🤔 Heard: "${bestTranscript.trim()}" — Say <b>"${state.activeVerb}"</b>!`;
+    }
+  };
+
+  rec.onerror = (e) => {
+    if (e.error === "not-allowed" || e.error === "service-not-allowed") {
+      setListeningUI(false);
+      document.getElementById("heard-display").innerHTML = "⚠️ Click <b>Start Auto Voice Mode</b> above to allow microphone access!";
+    } else if (e.error !== "no-speech" && e.error !== "aborted") {
+      document.getElementById("heard-display").innerHTML = `🎙️ Listening... (Tip: Turn on <b>Sound-Peak Assist</b> if needed)`;
+    }
+  };
+
+  rec.onend = () => {
+    // Seamlessly restart continuous listening so it never drops mid-lesson
+    if (state.isListening) {
+      setTimeout(() => {
+        if (state.isListening) {
+          try { rec.start(); } catch (e) {}
+        }
+      }, 120);
+    }
+  };
+
+  state.recognition = rec;
+  try {
+    rec.start();
+  } catch (e) {
+    document.getElementById("heard-display").innerHTML = "⚠️ Tap <b>Start Auto Voice Mode</b> to activate microphone!";
+  }
+}
+
+function stopMic() {
+  setListeningUI(false);
+  if (state.recognition) {
+    try { state.recognition.abort(); } catch (e) {}
+    state.recognition = null;
+  }
+  stopAudioMeter();
+  document.getElementById("heard-display").textContent = "🎙️ Voice paused — Tap Start Auto Voice Mode to resume";
+}
+
+/* Keyboard Spacebar shortcut for instant classroom demo */
+document.addEventListener("keydown", (e) => {
+  if (e.code === "Space" && document.activeElement.tagName !== "BUTTON") {
+    e.preventDefault();
+    triggerVerbAction(state.activeVerb, true);
+  }
+});
+
+/* --- Render UI --- */
+function renderAll() {
+  const bar = document.getElementById("verb-bar");
+  bar.innerHTML = "";
+  VERB_DATA.forEach(v => {
+    const btn = document.createElement("button");
+    const isDone = state.counts[v.id] >= 3;
+    btn.className = "verb-pill" + (v.id === state.activeVerb ? " active" : "") + (isDone ? " done" : "");
+    btn.innerHTML = `<span>${v.emoji}</span><span>${v.word}</span>${state.showZh ? `<span class="zh-sub">(${v.zh})</span>` : ""}${isDone ? "<span>✅</span>" : ""}`;
+    btn.onclick = () => selectVerb(v.id);
+    bar.appendChild(btn);
+  });
+
+  const activeData = VERB_DATA.find(v => v.id === state.activeVerb);
+  const count = state.counts[state.activeVerb];
+  document.getElementById("active-word-badge").textContent = activeData.word;
+  document.getElementById("active-clue").textContent = activeData.clue;
+
+  const dots = document.getElementById("step-dots").children;
+  for (let i = 0; i < 3; i++) {
+    dots[i].classList.toggle("filled", i < count);
+  }
+
+  document.getElementById("kitchen-svg").innerHTML = renderKitchenSVG(activeData.id, count);
+  const overlay = document.getElementById("stage-overlay");
+  overlay.textContent = activeData.stepMsgs[count];
+  overlay.classList.toggle("complete", count === 3);
+}
+
+renderAll();
+// Attempt automatic hands-free start on page load
+window.addEventListener("load", () => {
+  startMic();
+});
+</script>
+</body>
+</html>
